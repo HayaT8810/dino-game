@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ダイノぼうけんキッズ Ver0.1</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+      background: linear-gradient(180deg, #dff7ff 0%, #f8fff0 100%);
+      color: #234;
+    }
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      margin-top: 12px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .title {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #167d3f;
+      letter-spacing: 0.03em;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: #4d6b6b;
+      margin-bottom: 16px;
+    }
+    .dino {
+      font-size: 84px;
+      text-align: center;
+      margin: 6px 0 10px;
+    }
+    .main-btn, .choice-btn, .small-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+    .main-btn:active, .choice-btn:active, .small-btn:active {
+      transform: scale(0.98);
+    }
+    .main-btn {
+      background: #ffb703;
+      color: #3b2f00;
+      margin-top: 10px;
+    }
+    .menu-grid, .choice-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .menu-grid { grid-template-columns: 1fr; }
+    .choice-grid { grid-template-columns: 1fr 1fr; }
+    .choice-btn {
+      background: #e9f7ff;
+      color: #144b5f;
+      min-height: 86px;
+      font-size: 36px;
+      border: 3px solid transparent;
+    }
+    .choice-btn.correct {
+      background: #d9ffd9;
+      border-color: #4caf50;
+    }
+    .choice-btn.wrong {
+      background: #ffe0e0;
+      border-color: #ef5350;
+    }
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: #f4fbff;
+      border-radius: 999px;
+      padding: 8px 12px;
+    }
+    .question {
+      font-size: 28px;
+      text-align: center;
+      margin: 14px 0 18px;
+      font-weight: 900;
+    }
+    .result {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      min-height: 40px;
+      margin: 14px 0;
+    }
+    .small-btn {
+      background: #4fc3f7;
+      color: white;
+      font-size: 20px;
+      margin-top: 12px;
+    }
+    .egg {
+      text-align: center;
+      font-size: 88px;
+      margin: 8px 0;
+    }
+    .muted {
+      color: #567;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .hidden { display: none; }
+    .footer-note {
+      text-align: center;
+      color: #5d7474;
+      font-size: 13px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="screen-title" class="screen">
+      <div class="card">
+        <div class="title">ダイノぼうけんキッズ</div>
+        <p class="subtitle">あそんでまなんで きょうりゅうをそだてよう！</p>
+        <div class="dino">🦖</div>
+        <button class="main-btn" onclick="goHome()">スタート</button>
+        <p class="footer-note">Ver0.1 ひらがな おためしばん</p>
+      </div>
+    </div>
+
+    <div id="screen-home" class="screen hidden">
+      <div class="card">
+        <div class="title" style="font-size:28px;">ホーム</div>
+        <p class="subtitle">あそびたいメニューを えらんでね</p>
+        <div class="menu-grid">
+          <button class="main-btn" onclick="startQuiz()">ひらがなクイズ</button>
+          <button class="main-btn" onclick="showEggRoom()">たまご / きょうりゅう</button>
+          <button class="main-btn" onclick="resetGame()">さいしょから</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-quiz" class="screen hidden">
+      <div class="card">
+        <div class="status">
+          <div class="pill">⭐ スター: <span id="starCount">0</span></div>
+          <div class="pill">もんだい: <span id="quizIndex">1</span> / <span id="quizTotal">5</span></div>
+        </div>
+        <div class="question" id="questionText">「り」はどれ？</div>
+        <div class="choice-grid" id="choices"></div>
+        <div class="result" id="resultText"></div>
+        <button id="nextBtn" class="small-btn hidden" onclick="nextQuestion()">つぎへ</button>
+      </div>
+    </div>
+
+    <div id="screen-egg" class="screen hidden">
+      <div class="card">
+        <div class="title" style="font-size:28px;">たまご / きょうりゅう</div>
+        <div class="status">
+          <div class="pill">⭐ スター: <span id="starCountEgg">0</span></div>
+        </div>
+        <div id="eggArea">
+          <div class="egg" id="eggVisual">🥚</div>
+          <h3 id="eggTitle" style="text-align:center;">ふつうのたまご</h3>
+          <p id="eggMessage" class="muted" style="text-align:center;">⭐5こで たまごが かえるよ！</p>
+          <button id="hatchBtn" class="main-btn hidden" onclick="hatchEgg()">ふかさせる</button>
+        </div>
+        <div id="dinoArea" class="hidden">
+          <div class="dino">🦖</div>
+          <h3 id="dinoName" style="text-align:center; font-size:28px;">ティラくん</h3>
+          <p class="muted" style="text-align:center;">たんじょう！ これから いっしょに まなぼう！</p>
+        </div>
+        <button class="small-btn" onclick="goHome()">ホームへ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      { question: '「り」は どれ？', choices: ['り', 'め', 'ぬ', 'れ'], answer: 'り' },
+      { question: '「あ」は どれ？', choices: ['お', 'あ', 'ね', 'ぬ'], answer: 'あ' },
+      { question: '「く」は どれ？', choices: ['へ', 'く', 'し', 'つ'], answer: 'く' },
+      { question: '「も」は どれ？', choices: ['ぬ', 'め', 'も', 'ね'], answer: 'も' },
+      { question: '「さ」は どれ？', choices: ['き', 'ち', 'さ', 'ら'], answer: 'さ' }
+    ];
+
+    let stars = 0;
+    let currentQuiz = 0;
+    let answered = false;
+    let eggReady = false;
+    let dinoBorn = false;
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+      document.getElementById(screenId).classList.remove('hidden');
+      syncStars();
+    }
+
+    function syncStars() {
+      const starCount = document.getElementById('starCount');
+      const starCountEgg = document.getElementById('starCountEgg');
+      if (starCount) starCount.textContent = stars;
+      if (starCountEgg) starCountEgg.textContent = stars;
+    }
+
+    function goHome() {
+      showScreen('screen-home');
+    }
+
+    function startQuiz() {
+      currentQuiz = 0;
+      renderQuestion();
+      showScreen('screen-quiz');
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = quizData[currentQuiz];
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('quizIndex').textContent = currentQuiz + 1;
+      document.getElementById('quizTotal').textContent = quizData.length;
+      document.getElementById('resultText').textContent = '';
+      document.getElementById('nextBtn').classList.add('hidden');
+
+      const choicesEl = document.getElementById('choices');
+      choicesEl.innerHTML = '';
+
+      q.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice;
+        btn.onclick = () => answerQuestion(choice, btn);
+        choicesEl.appendChild(btn);
+      });
+      syncStars();
+    }
+
+    function answerQuestion(choice, btnEl) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizData[currentQuiz];
+      const buttons = document.querySelectorAll('.choice-btn');
+
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.classList.add('correct');
+        }
+      });
+
+      if (choice === q.answer) {
+        btnEl.classList.add('correct');
+        stars += 1;
+        document.getElementById('resultText').textContent = 'やったね！ ⭐を1こゲット！';
+      } else {
+        btnEl.classList.add('wrong');
+        document.getElementById('resultText').textContent = 'おしい！ もういちど ちょうせんしよう！';
+      }
+
+      if (stars >= 5) eggReady = true;
+      syncStars();
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (currentQuiz < quizData.length - 1) {
+        currentQuiz += 1;
+        renderQuestion();
+      } else {
+        showEggRoom();
+      }
+    }
+
+    function showEggRoom() {
+      updateEggRoom();
+      showScreen('screen-egg');
+    }
+
+    function updateEggRoom() {
+      syncStars();
+      const eggVisual = document.getElementById('eggVisual');
+      const eggTitle = document.getElementById('eggTitle');
+      const eggMessage = document.getElementById('eggMessage');
+      const hatchBtn = document.getElementById('hatchBtn');
+      const eggArea = document.getElementById('eggArea');
+      const dinoArea = document.getElementById('dinoArea');
+
+      if (dinoBorn) {
+        eggArea.classList.add('hidden');
+        dinoArea.classList.remove('hidden');
+        return;
+      }
+
+      eggArea.classList.remove('hidden');
+      dinoArea.classList.add('hidden');
+
+      if (eggReady) {
+        eggVisual.textContent = '🥚✨';
+        eggTitle.textContent = 'きらきらたまご';
+        eggMessage.textContent = '⭐が5こたまったよ！ ふかさせよう！';
+        hatchBtn.classList.remove('hidden');
+      } else {
+        eggVisual.textContent = '🥚';
+        eggTitle.textContent = 'ふつうのたまご';
+        eggMessage.textContent = '⭐5こで たまごが かえるよ！';
+        hatchBtn.classList.add('hidden');
+      }
+    }
+
+    function hatchEgg() {
+      dinoBorn = true;
+      updateEggRoom();
+    }
+
+    function resetGame() {
+      stars = 0;
+      currentQuiz = 0;
+      answered = false;
+      eggReady = false;
+      dinoBorn = false;
+      syncStars();
+      alert('さいしょから はじめるよ！');
+      goHome();
+    }
+
+    showScreen('screen-title');
+  </script>
+</body>
+</html>
